@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aethoria | Premium Hytale Server</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            /* Warm, welcoming color palette */
+            --primary: #F59E0B;
+            --primary-dark: #D97706;
+            --primary-light: #FBBF24;
+            --primary-glow: rgba(245, 158, 11, 0.4);
+            --secondary: #10B981;
+            --secondary-dark: #059669;
+            --secondary-glow: rgba(16, 185, 129, 0.3);
+            --accent-warm: #EF4444;
+            --accent-cream: #FEF3C7;
+            --bg-dark: #1C1917;
+            --bg-darker: #0C0A09;
+            --bg-card: rgba(41, 37, 36, 0.9);
+            --bg-card-hover: rgba(68, 64, 60, 0.95);
+            --text-primary: #FAFAF9;
+            --text-secondary: #D6D3D1;
+            --text-muted: #A8A29E;
+            --border-warm: rgba(245, 158, 11, 0.3);
+            --gradient-warm: linear-gradient(135deg, #F59E0B 0%, #FBBF24 50%, #F59E0B 100%);
+            --gradient-green: linear-gradient(135deg, #10B981 0%, #34D399 50%, #10B981 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-darker); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+
+        /* ============================================
+           LOADING SCREEN
+        ============================================ */
+        .loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .loader::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images8.alphacoders.com/106/1061237.jpg');
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.3) saturate(1.1);
+            z-index: -1;
+        }
+
+        .loader::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(28, 25, 23, 0.5) 0%, rgba(12, 10, 9, 0.95) 100%);
+            z-index: -1;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-title {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-shadow: 
+                0 2px 0 #B45309,
+                0 4px 0 #92400E,
+                0 6px 0 #78350F,
+                0 8px 15px rgba(0,0,0,0.5);
+            margin-bottom: 1rem;
+            animation: pulse3d 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse3d {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .loader-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .loader-bar-container {
+            width: 250px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0 auto;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .loader-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--gradient-warm);
+            border-radius: 3px;
+            animation: loadingBar 2.5s ease-in-out forwards;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        @keyframes loadingBar {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        /* ============================================
+           NAVIGATION
+        ============================================ */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            background: rgba(12, 10, 9, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-warm);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--bg-dark);
+            box-shadow: 
+                0 2px 0 #B45309,
+                0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .logo-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* ============================================
+           BUTTONS - Boxy with 3D shadows
+        ============================================ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-warm);
+            color: var(--bg-dark);
+            box-shadow: 
+                0 3px 0 #B45309,
+                0 5px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 5px 0 #B45309,
+                0 8px 25px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 
+                0 1px 0 #B45309,
+                0 2px 10px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--gradient-green);
+            color: white;
+            box-shadow: 
+                0 3px 0 #059669,
+                0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 5px 0 #059669,
+                0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(2px);
+            box-shadow: 
+                0 1px 0 #059669,
+                0 2px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--border-warm);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn-outline:hover {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-discord {
+            background: #5865F2;
+            color: white;
+            box-shadow: 
+                0 3px 0 #4752C4,
+                0 5px 15px rgba(88, 101, 242, 0.3);
+        }
+
+        .btn-discord:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 5px 0 #4752C4,
+                0 8px 25px rgba(88, 101, 242, 0.4);
+        }
+
+        /* ============================================
+           HERO SECTION
+        ============================================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 120px 2rem 80px;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images8.alphacoders.com/106/1061237.jpg');
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.5) saturate(1.2);
+            z-index: -2;
+        }
+
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, 
+                rgba(12, 10, 9, 0.3) 0%,
+                rgba(12, 10, 9, 0.5) 50%,
+                var(--bg-dark) 100%);
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.25rem;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--secondary);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .hero-badge .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--secondary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.3); }
+        }
+
+        /* 3D Text Effect - Adapts to any text */
+        .hero-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero-title .line1 {
+            display: block;
+            color: var(--text-primary);
+            text-shadow: 
+                0 2px 0 rgba(255,255,255,0.1),
+                0 4px 0 rgba(0,0,0,0.2),
+                0 6px 20px rgba(0,0,0,0.5);
+        }
+
+        .hero-title .line2 {
+            display: block;
+            background: linear-gradient(90deg, #3B82F6 0%, #06B6D4 35%, #10B981 65%, #FBBF24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 4px 0 rgba(0,0,0,0.3)) drop-shadow(0 8px 15px rgba(0,0,0,0.4));
+            position: relative;
+        }
+
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease 0.8s both;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-shadow: 0 2px 10px var(--primary-glow);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Server IP Box */
+        .server-ip {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-warm);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease 1s both;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .server-ip:hover {
+            border-color: var(--primary);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        .server-ip-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 1px;
+        }
+
+        .server-ip-copy {
+            padding: 0.5rem 1rem;
+            background: rgba(245, 158, 11, 0.2);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .server-ip:hover .server-ip-copy {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================
+           FEATURES SECTION
+        ============================================ */
+        .features {
+            padding: 100px 2rem;
+            position: relative;
+            background: var(--bg-darker);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--border-warm);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--border-warm);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 30px var(--primary-glow);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(245, 158, 11, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 3px 0 rgba(245, 158, 11, 0.2),
+                0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .feature-card:hover .feature-icon {
+            background: var(--primary);
+            color: var(--bg-dark);
+            transform: scale(1.1);
+        }
+
+        .feature-card h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* ============================================
+           GAME MODES SECTION
+        ============================================ */
+        .gamemodes {
+            padding: 100px 2rem;
+            position: relative;
+        }
+
+        .gamemodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gamemode-card {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 400px;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            transition: all 0.4s ease;
+        }
+
+        .gamemode-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .gamemode-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .gamemode-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .gamemode-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(12, 10, 9, 0.95) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 2rem;
+            transition: all 0.4s ease;
+        }
+
+        .gamemode-card:hover .gamemode-overlay {
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, rgba(12, 10, 9, 0.98) 100%);
+        }
+
+        .gamemode-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-warm);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--bg-dark);
+            margin-bottom: 1rem;
+            box-shadow: 
+                0 3px 0 #B45309,
+                0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .gamemode-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .gamemode-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .gamemode-features {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .gamemode-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.8rem;
+            background: rgba(245, 158, 11, 0.15);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .gamemode-feature i {
+            font-size: 0.7rem;
+        }
+
+        /* ============================================
+           NEWS SECTION
+        ============================================ */
+        .news {
+            padding: 100px 2rem;
+            background: var(--bg-darker);
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .news-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+
+        .news-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .news-tag {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.8rem;
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .news-content {
+            padding: 1.5rem;
+        }
+
+        .news-date {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .news-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .news-excerpt {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+
+        .news-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: gap 0.3s ease;
+        }
+
+        .news-link:hover {
+            gap: 0.75rem;
+        }
+
+        /* ============================================
+           DISCORD SECTION
+        ============================================ */
+        .discord-section {
+            padding: 100px 2rem;
+            position: relative;
+        }
+
+        .discord-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid rgba(88, 101, 242, 0.3);
+            border-radius: 16px;
+            padding: 4rem 3rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+        }
+
+        .discord-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(88, 101, 242, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .discord-icon {
+            width: 90px;
+            height: 90px;
+            background: #5865F2;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            margin: 0 auto 2rem;
+            box-shadow: 
+                0 4px 0 #4752C4,
+                0 8px 30px rgba(88, 101, 242, 0.4);
+        }
+
+        .discord-wrapper h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .discord-wrapper p {
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            font-size: 1.05rem;
+        }
+
+        /* ============================================
+           FOOTER
+        ============================================ */
+        footer {
+            background: var(--bg-darker);
+            padding: 4rem 2rem 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr repeat(3, 1fr);
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand p {
+            color: var(--text-secondary);
+            margin: 1rem 0 1.5rem;
+            max-width: 300px;
+            font-size: 0.95rem;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .footer-socials a {
+            width: 42px;
+            height: 42px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .footer-socials a:hover {
+            background: var(--primary);
+            color: var(--bg-dark);
+            transform: translateY(-3px);
+        }
+
+        .footer-links h4 {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-bottom p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* ============================================
+           RESPONSIVE
+        ============================================ */
+        @media (max-width: 1024px) {
+            .nav-links { display: none; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .hero-stats { gap: 2rem; }
+            .gamemodes-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .footer-brand { display: flex; flex-direction: column; align-items: center; }
+            .footer-socials { justify-content: center; }
+            .footer-bottom { flex-direction: column; text-align: center; }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title { font-size: 2rem; }
+            .loader-title { font-size: 2rem; }
+            .btn { padding: 0.6rem 1.2rem; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loader -->
+    <div class="loader" id="loader">
+        <div class="loader-content">
+            <h1 class="loader-title">AETHORIA</h1>
+            <p class="loader-subtitle">Entering the realm...</p>
+            <div class="loader-bar-container">
+                <div class="loader-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <div class="logo-icon">A</div>
+                <span class="logo-text">AETHORIA</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#modes">Game Modes</a></li>
+                <li><a href="#news">News</a></li>
+                <li><a href="#discord">Discord</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="#" class="btn btn-outline">
+                    <i class="fab fa-discord"></i> Discord
+                </a>
+                <a href="#" class="btn btn-primary">
+                    <i class="fas fa-play"></i> Play Now
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="pulse"></span>
+                <span>2,847 Players Online</span>
+            </div>
+            <h1 class="hero-title">
+                <span class="line1">WELCOME TO</span>
+                <span class="line2">AETHORIA</span>
+            </h1>
+            <p class="hero-subtitle">Embark on an epic adventure in the ultimate Hytale experience. Explore vast realms, conquer dungeons, and forge your legacy.</p>
+            <div class="hero-actions">
+                <a href="#" class="btn btn-primary">
+                    <i class="fas fa-play"></i> Start Playing
+                </a>
+                <a href="https://www.youtube.com/watch?v=o77MzDQT1cg" class="btn btn-secondary">
+                    <i class="fas fa-circle-play"></i> Watch Trailer
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-value">125K+</div>
+                    <div class="stat-label">Registered Players</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">99.9%</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">24/7</div>
+                    <div class="stat-label">Support</div>
+                </div>
+            </div>
+            <div class="server-ip" onclick="copyIP()">
+                <span class="server-ip-text">play.aethoria.net</span>
+                <span class="server-ip-copy">Click to Copy</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="section-header">
+            <div class="section-tag">
+                <i class="fas fa-star"></i> Features
+            </div>
+            <h2 class="section-title">Why Choose Aethoria?</h2>
+            <p class="section-subtitle">Experience gaming like never before with our premium features and dedicated community.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3>Lightning Fast</h3>
+                <p>Enterprise-grade servers with 99.9% uptime and sub-20ms latency for the smoothest gameplay experience.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <h3>Anti-Cheat Protection</h3>
+                <p>Advanced anti-cheat systems ensure fair gameplay for everyone. Cheaters don't stand a chance here.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Active Community</h3>
+                <p>Join thousands of active players in our vibrant community with events, tournaments, and more.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                </div>
+                <h3>Custom Content</h3>
+                <p>Exclusive game modes, custom items, and unique features you won't find anywhere else.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3>24/7 Support</h3>
+                <p>Our dedicated support team is always ready to help you with any questions or issues.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-arrows-rotate"></i>
+                </div>
+                <h3>Regular Updates</h3>
+                <p>New content, features, and improvements added regularly to keep the experience fresh.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Game Modes Section -->
+    <section class="gamemodes" id="modes">
+        <div class="section-header">
+            <div class="section-tag">
+                <i class="fas fa-gamepad"></i> Game Modes
+            </div>
+            <h2 class="section-title">Choose Your Adventure</h2>
+            <p class="section-subtitle">Multiple unique game modes to satisfy every type of player.</p>
+        </div>
+        <div class="gamemodes-grid">
+            <div class="gamemode-card">
+                <img src="https://images6.alphacoders.com/106/1061239.jpg" alt="Survival">
+                <div class="gamemode-overlay">
+                    <div class="gamemode-icon">
+                        <i class="fas fa-campground"></i>
+                    </div>
+                    <h3 class="gamemode-title">Survival</h3>
+                    <p class="gamemode-desc">The classic survival experience enhanced with custom features, economy, and land claiming.</p>
+                    <div class="gamemode-features">
+                        <span class="gamemode-feature"><i class="fas fa-check"></i> Land Claiming</span>
+                        <span class="gamemode-feature"><i class="fas fa-check"></i> Custom Economy</span>
+                        <span class="gamemode-feature"><i class="fas fa-check"></i> Quests</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gamemode-card">
+                <img src="https://cdn.hytale.com/5e7ba29050cbcd001176c691_79___character_customization.jpg" alt="Factions">
+                <div class="gamemode-overlay">
+                    <div class="gamemode-icon">
+                        <i class="fas fa-shield"></i>
+                    </div>
+                    <h3 class="gamemode-title">Factions</h3>
+                    <p class="gamemode-desc">Build your faction, raid enemies, and dominate the battlefield in epic faction wars.</p>
+                    <div class="gamemode-features">
+                        <span class="gamemode-feature"><i class="fas fa-check"></i> Raiding</span>
+                        <span class="gamemode-feature"><i class="fas fa-check"></i> Alliances</span>
+                        <span class="gamemode-feature"><i class="fas fa-check"></i> Territory Control</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gamemode-card">
+                <img src="https://cdn.hytale.com/5e7ba3f63c9a2a0010679364_92___cpt_charles_palace.jpg" alt="Creative">
+                <div class="gamemode-overlay">
+                    <div class="gamemode-icon">
+                        <i class="fas fa-paint-brush"></i>
+                    </div>
+                    <h3 class="gamemode-title">Creative</h3>
+                    <p class="gamemode-desc">Unleash your creativity with unlimited resources and massive plot sizes for your builds.</p>
+                    <div class="gamemode-features">
+                        <span class="gamemode-feature"><i class="fas fa-check"></i> Large Plots</span>
+                        <span class="gamemode-feature"><i class="fas fa-check"></i> WorldEdit</span>
+                        <span class="gamemode-feature"><i class="fas fa-check"></i> Build Contests</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Section -->
+    <section class="news" id="news">
+        <div class="section-header">
+            <div class="section-tag">
+                <i class="fas fa-newspaper"></i> Latest News
+            </div>
+            <h2 class="section-title">Stay Updated</h2>
+            <p class="section-subtitle">The latest announcements and updates from Aethoria.</p>
+        </div>
+        <div class="news-grid">
+            <div class="news-card">
+                <div class="news-image" style="background-image: url('https://images6.alphacoders.com/106/1061239.jpg');">
+                    <span class="news-tag"><i class="fas fa-bolt"></i> Update</span>
+                </div>
+                <div class="news-content">
+                    <div class="news-date">
+                        <i class="fas fa-calendar"></i> January 28, 2026
+                    </div>
+                    <h3 class="news-title">Season 4 Launch!</h3>
+                    <p class="news-excerpt">Experience the biggest update yet with new zones, quests, and rewards. The adventure continues!</p>
+                    <a href="#" class="news-link">Read More <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="news-card">
+                <div class="news-image" style="background-image: url('https://cdn.hytale.com/5e7ba4353c9a2a0010679380_102___outlander_camp.jpg');">
+                    <span class="news-tag"><i class="fas fa-trophy"></i> Event</span>
+                </div>
+                <div class="news-content">
+                    <div class="news-date">
+                        <i class="fas fa-calendar"></i> January 25, 2026
+                    </div>
+                    <h3 class="news-title">Winter Build Competition</h3>
+                    <p class="news-excerpt">Show off your building skills and win amazing prizes in our winter-themed competition!</p>
+                    <a href="#" class="news-link">Read More <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="news-card">
+                <div class="news-image" style="background-image: url('https://cdn.hytale.com/5e7ba4453c9a2a001067938c_108___treasure_at_the_beach.jpg');">
+                    <span class="news-tag"><i class="fas fa-gift"></i> Announcement</span>
+                </div>
+                <div class="news-content">
+                    <div class="news-date">
+                        <i class="fas fa-calendar"></i> January 20, 2026
+                    </div>
+                    <h3 class="news-title">New Store Items</h3>
+                    <p class="news-excerpt">Check out the latest cosmetics and ranks available in our store. Limited time offers!</p>
+                    <a href="#" class="news-link">Read More <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Discord Section -->
+    <section class="discord-section" id="discord">
+        <div class="discord-wrapper">
+            <div class="discord-icon">
+                <i class="fab fa-discord"></i>
+            </div>
+            <h2>Join Our Community</h2>
+            <p>Connect with other players, participate in events, get support, and stay updated with the latest news.</p>
+            <a href="#" class="btn btn-discord">
+                <i class="fab fa-discord"></i> Join 15,000+ Members
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo">
+                        <div class="logo-icon">A</div>
+                        <span class="logo-text">AETHORIA</span>
+                    </a>
+                    <p>The ultimate Hytale server experience. Join thousands of players in an epic adventure.</p>
+                    <div class="footer-socials">
+                        <a href="#"><i class="fab fa-discord"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#modes">Game Modes</a></li>
+                        <li><a href="#news">News</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#">Wiki</a></li>
+                        <li><a href="#">Rules</a></li>
+                        <li><a href="#">Vote</a></li>
+                        <li><a href="#">Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Aethoria. All rights reserved. Not affiliated with Hypixel Studios or Hytale.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 2500);
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Copy IP function
+        function copyIP() {
+            navigator.clipboard.writeText('play.aethoria.net');
+            const copyBtn = document.querySelector('.server-ip-copy');
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => {
+                copyBtn.textContent = 'Click to Copy';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
